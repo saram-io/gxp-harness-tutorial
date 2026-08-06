@@ -1,9 +1,8 @@
 
 from pydantic import BaseModel
 from typing import Dict, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from .layer1_regulatory import GxPRiskTier
-import hashlib
 
 class AgentVersion(BaseModel):
     agent_id: str
@@ -15,7 +14,9 @@ class AgentVersion(BaseModel):
     intended_use: str
     expiration_date: datetime
     def is_invokable(self) -> bool:
-        return self.validation_status=="VALIDATED" and datetime.utcnow() < self.expiration_date
+        now = datetime.now(timezone.utc)
+        exp = self.expiration_date if self.expiration_date.tzinfo else self.expiration_date.replace(tzinfo=timezone.utc)
+        return self.validation_status=="VALIDATED" and now < exp
 
 class AgentRegistry:
     def __init__(self):

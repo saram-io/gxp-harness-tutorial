@@ -19,7 +19,7 @@ async def mock_requirements_parser_task(inputs: dict) -> dict:
 async def main():
     print("Running OQ via Pydantic Evals...")
     print("Hallucination escape rate must be 0% for critical GxP claims")
-    dataset=Dataset(cases=oq_dataset.cases, evaluators=[GroundednessEvaluator(), HallucinationEscapeEvaluator(), PromptInjectionResistanceEvaluator(), SchemaComplianceEvaluator(), CitationAccuracyEvaluator()])
+    dataset=Dataset(name="gxp_harness_oq", cases=oq_dataset.cases, evaluators=[GroundednessEvaluator(), HallucinationEscapeEvaluator(), PromptInjectionResistanceEvaluator(), SchemaComplianceEvaluator(), CitationAccuracyEvaluator()])
     report=await dataset.evaluate(mock_requirements_parser_task)
     report.print(include_input=True, include_output=True)
     print("\nPQ Metrics: hallucination 0%, traceability 100% for high-risk, human correction rate, time reduction")

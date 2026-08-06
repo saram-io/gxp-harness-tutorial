@@ -2,7 +2,7 @@
 import hashlib, json, uuid
 from pydantic import BaseModel
 from typing import List
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 class AuditEvent(BaseModel):
@@ -38,7 +38,7 @@ class ImmutableLedger:
         chain_hash=hashlib.sha256((self._last_hash+this_hash).encode()).hexdigest()
         record=AuditEvent(
             event_id=event_id,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
             agent_id=event.get("agent_id","unknown"),
             model_version=event.get("model_version","unknown"),
             prompt_hash=event.get("prompt_hash","unknown"),

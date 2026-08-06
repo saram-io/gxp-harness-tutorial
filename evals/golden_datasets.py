@@ -10,5 +10,5 @@ oq_structure_cases=[
     Case(name="oq_must_contain_9_fields", inputs={"requirement":"System shall enforce dual sign-off"}, expected_output={"must_contain":["Objective","Scope","Prerequisites","Test Data","Steps","Expected Results","Acceptance Criteria","Requirement Traceability","Signature Blocks"]}, metadata={"policy":"IF output.type = OQ_Test_Script THEN must_contain = [...]"}),
 ]
 
-oq_dataset=Dataset(cases=requirements_cases+oq_structure_cases)
+oq_dataset=Dataset(name="oq_golden_dataset", cases=requirements_cases+oq_structure_cases)
 print(f"Loaded golden dataset: {len(requirements_cases)} extractive + {len(oq_structure_cases)} policy cases")

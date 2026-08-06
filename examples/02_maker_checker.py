@@ -1,3 +1,4 @@
+import os
 import asyncio
 from pydantic_ai import Agent
 from src.agents.models import OQTestScript, CheckerVerdict
@@ -7,8 +8,11 @@ from observability.langfuse_setup import setup_langfuse
 load_dotenv()
 setup_langfuse()
 
-maker=Agent(model="openai:gpt-4o", system_prompt="You are Test Design Maker. Create OQ test script with 9 mandatory sections. Cite SOPs. If insufficient info, return cannot_determine.", output_type=OQTestScript, model_settings={"temperature":0.1}, instrument=True)
-checker=Agent(model="openai:gpt-4o-mini", system_prompt="You are independent Evidence Reviewer. Critique Maker output for hallucinations, missing traceability, compliance gaps. Different criteria than Maker. Approve only if 100% grounded.", output_type=CheckerVerdict, model_settings={"temperature":0.0}, instrument=True)
+maker_model = os.getenv("MODEL_NAME", "openai:gpt-4o" if os.getenv("OPENAI_API_KEY") else "test")
+checker_model = os.getenv("MODEL_NAME", "openai:gpt-4o-mini" if os.getenv("OPENAI_API_KEY") else "test")
+
+maker=Agent(model=maker_model, system_prompt="You are Test Design Maker. Create OQ test script with 9 mandatory sections. Cite SOPs. If insufficient info, return cannot_determine.", output_type=OQTestScript, model_settings={"temperature":0.1})
+checker=Agent(model=checker_model, system_prompt="You are independent Evidence Reviewer. Critique Maker output for hallucinations, missing traceability, compliance gaps. Different criteria than Maker. Approve only if 100% grounded.", output_type=CheckerVerdict, model_settings={"temperature":0.0})
 
 async def main():
     print("Maker generating OQ script...")

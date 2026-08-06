@@ -1,7 +1,7 @@
 import asyncio
 from src.harness.layers.layer2_orchestration import AgentRegistry, AgentVersion
 from src.harness.orchestrator import DeterministicOrchestrator, OrchestrationStep
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 async def simulate_human_gate(gate_name: str, description: str):
     print(f"\n{gate_name}: {description}")
@@ -13,7 +13,7 @@ async def main():
     print("Phase 1: PLANNING -> Gate1 -> Phase 2: SPEC -> Gate2 -> Phase 3: EXEC -> Gate3 -> Phase 4: REPORTING -> eSig")
     registry=AgentRegistry()
     for aid in ["requirements_parser","risk_assessor","traceability_mapper","test_designer","evidence_reviewer"]:
-        registry.register(AgentVersion(agent_id=aid, version="2.3", prompt_hash="sha256:abc", model_version="gpt-4o", risk_tier="MEDIUM", validation_status="VALIDATED", intended_use="Validation", expiration_date=datetime.utcnow()+timedelta(days=90)))
+        registry.register(AgentVersion(agent_id=aid, version="2.3", prompt_hash="sha256:abc", model_version="gpt-4o", risk_tier="MEDIUM", validation_status="VALIDATED", intended_use="Validation", expiration_date=datetime.now(timezone.utc)+timedelta(days=90)))
     orch1=DeterministicOrchestrator(registry)
     orch1.add_step(OrchestrationStep(step_id="req", agent_id="requirements_parser", input_schema={}, output_schema={}))
     orch1.add_step(OrchestrationStep(step_id="risk", agent_id="risk_assessor", input_schema={}, output_schema={}, depends_on=["requirements_parser"]))

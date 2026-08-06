@@ -13,9 +13,10 @@ class Monitoring:
         self.safe_mode=False
         self.safe_mode_reason=None
     def record_tool_error(self):
-        from datetime import datetime, timedelta
-        self.tool_errors.append(datetime.utcnow())
-        window_start=datetime.utcnow()-timedelta(hours=1)
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone.utc)
+        self.tool_errors.append(now)
+        window_start=now-timedelta(hours=1)
         recent=[e for e in self.tool_errors if e > window_start]
         if len(recent)>5:
             self.activate_safe_mode(SafeModeReason.TOOL_ERROR_RATE)

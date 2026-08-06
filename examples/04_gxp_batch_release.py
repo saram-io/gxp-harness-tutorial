@@ -1,3 +1,4 @@
+import os
 import asyncio
 from pydantic_ai import Agent
 from pydantic import BaseModel
@@ -20,14 +21,15 @@ class BatchDispositionOutput(BaseModel):
     confidence: float
     status: str
 
+model_name = os.getenv("MODEL_NAME", "openai:gpt-4o" if os.getenv("OPENAI_API_KEY") else "test")
 prompt=REGISTRY.get("batch_disposition","1.0")
-agent=Agent(model="openai:gpt-4o", system_prompt=prompt.text, output_type=BatchDispositionOutput, model_settings={"temperature":0.1}, instrument=True)
+agent=Agent(model=model_name, system_prompt=prompt.text, output_type=BatchDispositionOutput, model_settings={"temperature":0.1})
 
-@agent.tool
+@agent.tool_plain
 def get_batch_record(batch_id: str) -> str:
     return f"Batch {batch_id} - 3 deviations, environmental monitoring pass"
 
-@agent.tool
+@agent.tool_plain
 def check_qms_write(data: dict) -> dict:
     req=QMSWriteRequest(system="LIMS", action="write", data=data)
     result=gxp_tool_proxy(req)

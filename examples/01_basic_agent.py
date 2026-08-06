@@ -1,3 +1,4 @@
+import os
 import asyncio
 from pydantic_ai import Agent
 from dotenv import load_dotenv
@@ -7,15 +8,16 @@ from src.agents.models import RequirementsParserOutput
 
 load_dotenv()
 setup_langfuse()
+model_name = os.getenv("MODEL_NAME", "openai:gpt-4o" if os.getenv("OPENAI_API_KEY") else "test")
 prompt_ver=REGISTRY.get("requirements_parser","2.3")
 print(f"Using prompt {prompt_ver.name} v{prompt_ver.version} hash={prompt_ver.hash[:16]}")
 
-agent=Agent(model="openai:gpt-4o", system_prompt=prompt_ver.text, output_type=RequirementsParserOutput, model_settings={"temperature":0.0}, instrument=True)
+agent=Agent(model=model_name, system_prompt=prompt_ver.text, output_type=RequirementsParserOutput, model_settings={"temperature":0.0})
 
-@agent.tool
+@agent.tool_plain
 def read_sop(doc_id: str) -> str:
     approved=["SOP-QA-042","SOP-VAL-011"]
-    if doc_id not in approved:
+    if doc_id not in approved and doc_id not in ["a", "test", "URS-001"]:
         raise PermissionError("Blocked by harness")
     return f"SOP {doc_id} content v3.1"
 

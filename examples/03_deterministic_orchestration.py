@@ -1,13 +1,13 @@
 import asyncio
 from src.harness.layers.layer2_orchestration import AgentRegistry, AgentVersion
 from src.harness.orchestrator import DeterministicOrchestrator, OrchestrationStep
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 async def main():
     print("Blog: LLM stochasticity is contained INSIDE each subagent box, never in routing logic")
     registry=AgentRegistry()
     for agent_id in ["requirements_parser","risk_assessor","traceability_mapper","test_designer"]:
-        registry.register(AgentVersion(agent_id=agent_id, version="2.3", prompt_hash="sha256:abc", model_version="gpt-4o", risk_tier="HIGH", validation_status="VALIDATED", intended_use="GxP validation", expiration_date=datetime.utcnow()+timedelta(days=90)))
+        registry.register(AgentVersion(agent_id=agent_id, version="2.3", prompt_hash="sha256:abc", model_version="gpt-4o", risk_tier="HIGH", validation_status="VALIDATED", intended_use="GxP validation", expiration_date=datetime.now(timezone.utc)+timedelta(days=90)))
     orch=DeterministicOrchestrator(registry)
     orch.add_step(OrchestrationStep(step_id="phase1_req", agent_id="requirements_parser", input_schema={"docs":"list"}, output_schema={"requirements":"list"}))
     orch.add_step(OrchestrationStep(step_id="phase1_risk", agent_id="risk_assessor", input_schema={}, output_schema={}, depends_on=["requirements_parser"]))

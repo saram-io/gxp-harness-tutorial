@@ -31,10 +31,7 @@ class DeterministicOrchestrator:
         for step in self.steps:
             self.registry.assert_invokable(step.agent_id)
             # Verify prompt hash - catches prompt drift
-            try:
-                pv=REGISTRY.get(step.agent_id, "2.3")
-            except:
-                pv=REGISTRY.get(step.agent_id, "1.0")
+            pv=REGISTRY.get(step.agent_id)
             REGISTRY.verify(step.agent_id, pv.version, pv.text)
             step_input={k:self.state.get(k) for k in step.depends_on} if step.depends_on else self.state
             print(f"\nExecuting {step.agent_id} (temp pinned, schema validated)")

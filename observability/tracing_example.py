@@ -1,3 +1,4 @@
+import os
 import asyncio
 from pydantic_ai import Agent
 from src.harness.prompt_registry import REGISTRY
@@ -6,10 +7,11 @@ from src.harness.audit import audit_log
 from dotenv import load_dotenv
 load_dotenv()
 setup_langfuse()
+model_name = os.getenv("MODEL_NAME", "openai:gpt-4o" if os.getenv("OPENAI_API_KEY") else "test")
 prompt_ver=REGISTRY.get("requirements_parser","2.3")
-agent=Agent(model="openai:gpt-4o", system_prompt=prompt_ver.text, instrument=True, model_settings={"temperature":0.0})
+agent=Agent(model=model_name, system_prompt=prompt_ver.text, model_settings={"temperature":0.0})
 
-@agent.tool
+@agent.tool_plain
 def read_sop(doc_id: str) -> str:
     return f"Content of {doc_id} - only latest effective version"
 
